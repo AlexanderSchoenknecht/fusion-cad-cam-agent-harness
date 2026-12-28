@@ -54,6 +54,16 @@ CAM is also the younger half. It has three registered tools: two that only propo
 
 One warning from testing: the same impeller prompt on unchanged code scored 6, 3, 5, 4 and 5 out of 6. A single good run proves nothing.
 
+## From my design to a consistent model
+
+I designed the robot by hand first. Claude (Fable 5.1 and Opus 5.5) then redesigned it through the harness. The function came from my design. The redesign gave it proper form: consistent parameters, clear names, and my design standards applied as fixed steps of the process.
+
+The difference showed further down the line. In the first export, parts had to be matched to robot joints by generic body numbers. In the redesigned export, a script assigns them by name. Joint limits were then measured by sweeping the actual part meshes until first contact, for example ±107.5° at the first joint.
+
+![Simulated robot arm reaches into a printer, grips a part and brings it out](images/robot-simulation-part-pick.gif)
+
+*Motion recorded from the robot simulation and rendered in Blender. This is a simulation, not the real arm.*
+
 ## Case: SCARA arm plates
 
 | Part | Calculated time | State on 28 December |
@@ -68,6 +78,10 @@ The times assume 5,000 mm/min rapids and 15 s per tool change. Clamping, flippin
 
 The smaller plates are nested in the stock left over next to the two arms.
 
+![Toolpaths on part of the upper arm in Fusion: outline, stand-off pockets and one bearing seat](images/upper-arm-toolpaths.png)
+
+*Toolpaths of the upper arm, one end shown. Blue is cutting, yellow is rapid movement, green is the stock.*
+
 ### The bearing seats: where the program stops
 
 The two 70 mm seats hold cross roller bearings, so diameter and concentricity decide whether the joint works. I chose a boring head over interpolating the circle with an end mill for that reason.
@@ -81,6 +95,10 @@ In the program this is the simplest operation of the part: the end mill leaves 0
 
 I took my time with it. An agent can write this cycle, but the result depends on someone standing at the machine with a gauge. The operation needs a person by design, and a toolpath marked as finished doesn't show that.
 
+![Close-up of the roughing toolpath in a bearing seat](images/bearing-seat-toolpath.png)
+
+*The end mill roughs the seat and leaves 0.5 mm. The boring head takes the rest, by hand adjustment.*
+
 ### What went wrong
 
 | What happened | Fusion's status | Caught by | Rule now |
@@ -91,6 +109,10 @@ I took my time with it. An agent can write this cycle, but the result depends on
 | End mill plunged deep into solid | valid | me, in simulation | use the deep-drilling cycle for plunges |
 | Chamfer skipped both ends of every slot | valid | picture | picture of every chamfer |
 | CAM started on an old copy of the lower arm | valid | me | list every match with size and position first |
+
+![Two views of the same bearing seat: first with toolpaths all around the outside of the part, then with circles inside the seat only](images/seat-wrong-and-corrected.png)
+
+*The bearing seat operation from the second row. Left: the cutter clears everything around the part and leaves the seat alone. Right: after selecting the seat by its face.*
 
 The machining time turned out to be a cheap test. If a pocket should take 12 minutes and Fusion says 368, the cutter is in the wrong place.
 
