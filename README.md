@@ -1,6 +1,10 @@
 # An agent harness for CAD and CAM in Autodesk Fusion: design, toolpath checks and a shared knowledge base
 
-*28 December 2026. One part machined so far. Photos follow.*
+*28 December 2026. One part machined so far.*
+
+![Left: the upper arm in the mill, covered in chips. Right: the finished arm in hand with both bearings installed](images/upper-arm-milling-and-finished.jpg)
+
+*The upper arm during machining, and finished with both cross roller bearings installed.*
 
 **Question:** what does an AI agent need around it to get from a CAD model to a toolpath I would run on my mill?
 
@@ -92,6 +96,10 @@ In the program this is the simplest operation of the part: the end mill leaves 0
 2. Measure the seat with a bore gauge.
 3. Adjust the cutting offset on the boring head by hand.
 4. Run the same G-code again, creeping up on the target, slightly under the nominal size.
+
+<img src="images/upper-arm-bored-seats.jpg" alt="The machined upper arm held in front of the mill, with both bearing seats still empty" width="420">
+
+*Both seats before the bearings went in.*
 
 I took my time with it. An agent can write this cycle, but the result depends on someone standing at the machine with a gauge. The operation needs a person by design, and a toolpath marked as finished doesn't show that.
 
