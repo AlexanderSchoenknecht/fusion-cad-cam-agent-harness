@@ -1,10 +1,8 @@
 # An agent harness for CAD and CAM in Autodesk Fusion: design, toolpath checks and a shared knowledge base
 
-*28 December 2026. One part machined so far.*
+*28 December 2026, updated 29 December: the second arm is milled. Two parts machined so far.*
 
-![Left: the upper arm in the mill, covered in chips. Right: the finished arm in hand with both bearings installed](images/upper-arm-milling-and-finished.jpg)
-
-*The upper arm during machining, and finished with both cross roller bearings installed.*
+<table align="right"><tr><td width="400"><img src="images/robot-simulation-part-pick.gif" alt="Simulated robot arm reaches into a printer, grips a part and brings it out" width="400"><br><sub>The robot these parts are for. Motion recorded from the simulation, rendered in Blender. Not the real arm.</sub></td></tr></table>
 
 **Question:** what does an AI agent need around it to get from a CAD model to a toolpath I would run on my mill?
 
@@ -12,12 +10,14 @@
 
 **Main results**
 
-- **One part is cut.** The upper arm, 550 x 100 x 20 mm, was milled on 24 December 2026. Its two 70 mm seats for cross roller bearings were bored to size by hand adjustment, checked with bore gauges, and the bearings are installed.
-- **The program covers more than that part:** 61 operations in 10 setups, about 3 h 23 min of calculated machine time.
+- **Two parts are cut.** The lower arm, 500 x 100 mm, was milled on 28 December 2026. The upper arm, 550 x 100 x 20 mm, was milled on 24 December. The upper arm's two 70 mm seats for cross roller bearings were bored to size by hand adjustment, checked with bore gauges, and the bearings are installed.
+- **The program covers more than the arms:** 64 operations in 10 setups, about 3 h 23 min of calculated machine time before the last changes.
 - **"Valid" does not mean correct.** In the first CAM session, eight toolpaths had no warning in Fusion and were wrong. A picture and the calculated machining time are now checked for every operation.
 - **The manual is the part that lasts.** 490 linked pages, and any model can read and write them.
 
 I don't publish the harness code. This post describes how it is built, what it measured and where it failed. It is an independent project, not affiliated with Autodesk.
+
+<br clear="all">
 
 ## Who did what
 
@@ -64,29 +64,31 @@ I designed the robot by hand first. Claude (Fable 5.1 and Opus 5.5) then redesig
 
 The difference showed further down the line. In the first export, parts had to be matched to robot joints by generic body numbers. In the redesigned export, a script assigns them by name. Joint limits were then measured by sweeping the actual part meshes until first contact, for example ±107.5° at the first joint.
 
-![Simulated robot arm reaches into a printer, grips a part and brings it out](images/robot-simulation-part-pick.gif)
-
-*Motion recorded from the robot simulation and rendered in Blender. This is a simulation, not the real arm.*
-
 ## Case: SCARA arm plates
 
 | Part | Calculated time | State on 28 December |
 |---|---|---|
 | Upper arm | 67.7 min | milled, bearings installed |
-| Lower arm | 67.9 min | programmed and simulated |
+| Lower arm | 67.9 min | milled, bearing seat and pin hole bored |
 | Two J1 plates | 35.1 min | programmed, slit cut still missing |
 | Carriage plate | 32.0 min | programmed |
 | **Total** | **202.7 min** | |
 
-The times assume 5,000 mm/min rapids and 15 s per tool change. Clamping, flipping, zeroing and the repeated boring passes are not included. I plan with 20 % on top, about 4 h.
+The times assume 5,000 mm/min rapids and 15 s per tool change. Clamping, flipping, zeroing and the repeated boring passes are not included. I plan with 20 % on top, about 4 h. The times were read on 23 December, before three operations were added to the lower arm.
 
 The smaller plates are nested in the stock left over next to the two arms.
+
+![Left: the upper arm in the mill, covered in chips. Right: the finished arm in hand with both bearings installed](images/upper-arm-milling-and-finished.jpg)
+
+*The upper arm during machining, and finished with both cross roller bearings installed.*
 
 ![Toolpaths on part of the upper arm in Fusion: outline, stand-off pockets and one bearing seat](images/upper-arm-toolpaths.png)
 
 *Toolpaths of the upper arm, one end shown. Blue is cutting, yellow is rapid movement, green is the stock.*
 
 ### The bearing seats: where the program stops
+
+<table align="right"><tr><td width="370"><img src="images/upper-arm-bored-seats.jpg" alt="The machined upper arm held in front of the mill, with both bearing seats still empty" width="370"><br><sub>Both seats of the upper arm before the bearings went in.</sub></td></tr></table>
 
 The two 70 mm seats hold cross roller bearings, so diameter and concentricity decide whether the joint works. I chose a boring head over interpolating the circle with an end mill for that reason.
 
@@ -97,15 +99,30 @@ In the program this is the simplest operation of the part: the end mill leaves 0
 3. Adjust the cutting offset on the boring head by hand.
 4. Run the same G-code again, creeping up on the target, slightly under the nominal size.
 
-<img src="images/upper-arm-bored-seats.jpg" alt="The machined upper arm held in front of the mill, with both bearing seats still empty" width="420">
-
-*Both seats before the bearings went in.*
-
 I took my time with it. An agent can write this cycle, but the result depends on someone standing at the machine with a gauge. The operation needs a person by design, and a toolpath marked as finished doesn't show that.
+
+<br clear="all">
 
 ![Close-up of the roughing toolpath in a bearing seat](images/bearing-seat-toolpath.png)
 
 *The end mill roughs the seat and leaves 0.5 mm. The boring head takes the rest, by hand adjustment.*
+
+### Second part: the lower arm
+
+The lower arm has one 52 mm bearing seat and a 20 mm pin hole, both finished with the boring head. Before cutting, I went through the program with Claude again. Three things changed:
+
+- **The pin hole had no material left for boring.** The existing toolpath milled it to full size. Claude found this when I asked for boring clearance on both holes. The finishing pass is now split, and the pin hole keeps 0.3 mm per side.
+- **Boring values came from the first arm.** Same cutting speed and same plunge feed. Only the spindle speed was recalculated for the diameter: 1,627 rpm at 70 mm, 2,190 rpm at 52 mm and 5,694 rpm at 20 mm, as programmed.
+- **Smaller pecks for the 6 mm end mill.** I reduced the peck depth from 1.5 to 0.75 mm to go easier on the tool.
+
+<table><tr>
+<td><img src="images/lower-arm-boring-head-measuring.jpg" alt="Boring head above the bearing seat of the lower arm, with a telescoping gauge and a calliper lying on the plate" width="466"><br><sub>Between two boring passes. The calliper reads 51.34 mm: the end mill leaves 51 mm, and the seat is 52 mm nominal.</sub></td>
+<td><img src="images/lower-arm-clearing-chips.gif" alt="Compressed air blows chips off the milled underside of the lower arm, still in the vises" width="300"><br><sub>The underside of the lower arm after milling.</sub></td>
+</tr></table>
+
+![Both milled arms on the bench, one carrying two motors with pulleys and belts](images/both-arms-on-the-bench.jpg)
+
+*Both milled arms on the bench, with motors, pulleys and belts in place.*
 
 ### What went wrong
 
@@ -117,10 +134,13 @@ I took my time with it. An agent can write this cycle, but the result depends on
 | End mill plunged deep into solid | valid | me, in simulation | use the deep-drilling cycle for plunges |
 | Chamfer skipped both ends of every slot | valid | picture | picture of every chamfer |
 | CAM started on an old copy of the lower arm | valid | me | list every match with size and position first |
+| Claude made up two tool numbers for the boring head | valid | me, reading its report | only tool numbers from my tool library; ask if one is missing |
 
 ![Two views of the same bearing seat: first with toolpaths all around the outside of the part, then with circles inside the seat only](images/seat-wrong-and-corrected.png)
 
 *The bearing seat operation from the second row. Left: the cutter clears everything around the part and leaves the seat alone. Right: after selecting the seat by its face.*
+
+The tool numbers could have done damage. The number tells the machine which length offset to use, and no toolpath picture shows that it is wrong.
 
 The machining time turned out to be a cheap test. If a pocket should take 12 minutes and Fusion says 368, the cutter is in the wrong place.
 
@@ -168,8 +188,8 @@ EmbeddingGemma 2 compares notes by meaning across five vaults. It runs on the CP
 
 ## Limits
 
-- One machined part, one machine, one material.
-- The bearing seats were measured with bore gauges at the machine, but I haven't recorded the readings here. Real machining time was not logged either.
+- Two machined parts, one machine, one material.
+- The bearing seats were measured with bore gauges at the machine, but I haven't recorded the final readings here. Real machining time was not logged either.
 - CAM was done with a frontier model and an experienced machinist beside it. This is not evidence of autonomous CAM.
 - No comparison yet of the same job with and without the manual.
 
