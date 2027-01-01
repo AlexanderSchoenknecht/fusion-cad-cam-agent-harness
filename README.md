@@ -4,6 +4,8 @@
 
 <table align="right"><tr><td width="400"><img src="images/robot-simulation-part-pick.gif" alt="Simulated robot arm reaches into a printer, grips a part and brings it out" width="400"><br><sub>The robot these parts are for. Motion recorded from the simulation, rendered in Blender. Not the real arm.</sub></td></tr></table>
 
+**New, 1 January 2027: [Designing a robot gripper with an AI agent](scara-robot-gripper/README.md)** — a parallel gripper for this arm, two clamping ranges, what I decided and what the agent did.
+
 **Question:** what does an AI agent need around it to get from a CAD model to a toolpath I would run on my mill?
 
 **Method:** one harness drives Autodesk Fusion for both design and CAM. It has a registry of tools, reads the model back after every change, and shares a written manual with every model I use. I worked through a real job with it: four plate designs of a SCARA robot arm, in aluminium.
@@ -257,6 +259,7 @@ None of these four is built yet.
 
 ## Related
 
+- [Designing a robot gripper with an AI agent](scara-robot-gripper/README.md): the SCARA gripper, engineer and agent.
 - [Heterogeneous agent teams on local hardware](https://github.com/AlexanderSchoenknecht/heterogeneous-agent-teams): model behaviour, roles, team against single model
 - [48 GB of VRAM on an old X99 board](https://github.com/AlexanderSchoenknecht/x99-multi-gpu-build): the machine behind most of the local models
 
